@@ -18,18 +18,18 @@ msgstr ""
 
 #. module: hr_employee_service
 #: model_terms:ir.ui.view,arch_db:hr_employee_service.view_employee_form_inherit_extension
-msgid "<span class=\"ml8 mr8\">month(s)</span>"
-msgstr "<span class=\"ml8 mr8\">mês(s)</span>"
+msgid "<span>month(s)</span>"
+msgstr "<span>mês(es)</span>"
 
 #. module: hr_employee_service
 #: model_terms:ir.ui.view,arch_db:hr_employee_service.view_employee_form_inherit_extension
-msgid "<span class=\"ml8 mr8\">year(s)</span>"
-msgstr "<span class=\"ml8 mr8\">ano(s)</span>"
+msgid "<span>year(s)</span>"
+msgstr "<span>ano(s)</span>"
 
 #. module: hr_employee_service
 #: model_terms:ir.ui.view,arch_db:hr_employee_service.view_employee_form_inherit_extension
-msgid "<span class=\"ml8\">day(s)</span>"
-msgstr "<span class=\"ml8\">dia(s)</span>"
+msgid "<span>day(s)</span>"
+msgstr "<span>dia(s)</span>"
 
 #. module: hr_employee_service
 #: model:ir.model.fields,field_description:hr_employee_service.field_hr_employee__display_name
@@ -51,8 +51,8 @@ msgstr "Data de Contratação"
 msgid ""
 "Hire date is normally the date an employee completes new hire paperwork"
 msgstr ""
-"A data de contratação é normalmente a data em que um funcionário preenche a "
-"nova papelada de contratação"
+"A data de contratação é normalmente a data em que o funcionário assina os "
+"documentos de admissão"
 
 #. module: hr_employee_service
 #: model:ir.model.fields,field_description:hr_employee_service.field_hr_employee__id
@@ -68,37 +68,37 @@ msgstr "Última Modificação em"
 #: model:ir.model.fields,field_description:hr_employee_service.field_hr_employee__service_duration
 #: model_terms:ir.ui.view,arch_db:hr_employee_service.view_employee_form_inherit_extension
 msgid "Service Duration"
-msgstr "Duração do Serviço"
+msgstr "Tempo de serviço"
 
 #. module: hr_employee_service
 #: model:ir.model.fields,field_description:hr_employee_service.field_hr_employee__service_duration_days
 msgid "Service Duration (days)"
-msgstr "Duração do Serviço (dias)"
+msgstr "Tempo de serviço (dias)"
 
 #. module: hr_employee_service
 #: model:ir.model.fields,field_description:hr_employee_service.field_hr_employee__service_duration_months
 msgid "Service Duration (months)"
-msgstr "Duração do Serviço (meses)"
+msgstr "Tempo de serviço (meses)"
 
 #. module: hr_employee_service
 #: model:ir.model.fields,field_description:hr_employee_service.field_hr_employee__service_duration_years
 msgid "Service Duration (years)"
-msgstr "Duração do Serviço (anos)"
+msgstr "Tempo de serviço (anos)"
 
 #. module: hr_employee_service
 #: model_terms:ir.ui.view,arch_db:hr_employee_service.view_employee_form_inherit_extension
 msgid "Service Information"
-msgstr "Informação do Serviço"
+msgstr "Tempo de serviço"
 
 #. module: hr_employee_service
 #: model:ir.model.fields,help:hr_employee_service.field_hr_employee__service_duration
 msgid "Service duration in days"
-msgstr "Duração do serviço em dias"
+msgstr "Tempo de serviço em dias"
 
 #. module: hr_employee_service
 #: model:ir.model.fields,field_description:hr_employee_service.field_hr_employee__service_start_date
 msgid "Start Date"
-msgstr "Data Inicial"
+msgstr "Início do trabalho"
 
 #. module: hr_employee_service
 #: model:ir.model.fields,help:hr_employee_service.field_hr_employee__service_start_date
@@ -106,8 +106,8 @@ msgid ""
 "Start date is the first day the employee actually works and this date is "
 "used for accrual leave allocations calculation"
 msgstr ""
-"A data inicial é o primeiro dia em que o funcionário realmente trabalha e "
-"esta data é usada para o cálculo de alocações de férias por acumulação"
+"O início do trabalho é o primeiro dia em que o funcionário realmente "
+"trabalha. Esta data é usada no cálculo das férias por acúmulo"
 
 #. module: hr_employee_service
 #: model:ir.model.fields,field_description:hr_employee_service.field_hr_employee__service_termination_date
@@ -121,5 +121,4 @@ msgid ""
 "is used for accrual leave allocations calculation"
 msgstr ""
 "A data de desligamento é o último dia em que o funcionário realmente "
-"trabalha e esta data é usada para o cálculo de alocações de férias por "
-"acumulação"
+"trabalha. Esta data é usada no cálculo das férias por acúmulo"
