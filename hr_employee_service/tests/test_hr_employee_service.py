@@ -16,11 +16,10 @@ class TestHrEmployeeService(common.TransactionCase):
 
         self.today = fields.Date.context_today(self.env.user)
         self.now = fields.Datetime.now()
-        self.Employee = self.env["hr.employee"]
-        self.SudoEmployee = self.Employee.sudo()
+        self.employees = self.env["hr.employee"].sudo()
 
     def test_1(self):
-        employee = self.SudoEmployee.create(
+        employee = self.employees.create(
             {
                 "name": "Employee #1",
                 "service_hire_date": (self.today - relativedelta(years=3)),
@@ -34,7 +33,7 @@ class TestHrEmployeeService(common.TransactionCase):
         self.assertEqual(employee.service_duration_days, 0)
 
     def test_2(self):
-        employee = self.SudoEmployee.create(
+        employee = self.employees.create(
             {
                 "name": "Employee #2",
                 "service_hire_date": (self.today - relativedelta(years=3)),
@@ -49,7 +48,7 @@ class TestHrEmployeeService(common.TransactionCase):
     @freeze_time("2019-08-27 12:00:00")
     def test_3(self):
         mocked_today = date(2019, 8, 27)
-        employee = self.SudoEmployee.create(
+        employee = self.employees.create(
             {
                 "name": "Employee #3",
                 "service_hire_date": (mocked_today - relativedelta(months=6)),
@@ -62,7 +61,7 @@ class TestHrEmployeeService(common.TransactionCase):
         self.assertEqual(employee.service_duration_days, 0)
 
     def test_4(self):
-        employee = self.SudoEmployee.create(
+        employee = self.employees.create(
             {
                 "name": "Employee #4",
                 "service_hire_date": (self.today - relativedelta(months=6)),
@@ -74,7 +73,7 @@ class TestHrEmployeeService(common.TransactionCase):
         self.assertEqual(employee.service_duration_days, 0)
 
     def test_5(self):
-        employee = self.SudoEmployee.create(
+        employee = self.employees.create(
             {
                 "name": "Employee #5",
                 "service_hire_date": (self.today - relativedelta(days=1)),
@@ -86,7 +85,7 @@ class TestHrEmployeeService(common.TransactionCase):
         self.assertEqual(employee.service_duration_days, 1)
 
     def test_6(self):
-        employee = self.SudoEmployee.create(
+        employee = self.employees.create(
             {
                 "name": "Employee #6",
                 "service_hire_date": self.today,
@@ -102,7 +101,7 @@ class TestHrEmployeeService(common.TransactionCase):
         self.assertEqual(employee.service_duration_days, 0)
 
     def test_7(self):
-        employee = self.SudoEmployee.create(
+        employee = self.employees.create(
             {
                 "name": "Employee #7",
                 "service_hire_date": (self.today - relativedelta(days=1)),
@@ -116,7 +115,7 @@ class TestHrEmployeeService(common.TransactionCase):
         self.assertEqual(employee.service_duration_days, 1)
 
     def test_8(self):
-        employee = self.SudoEmployee.create(
+        employee = self.employees.create(
             {
                 "name": "Employee #8",
                 "service_hire_date": (self.today - relativedelta(days=1)),
@@ -128,7 +127,7 @@ class TestHrEmployeeService(common.TransactionCase):
         self.assertEqual(employee.service_duration, 0)
 
     def test_get_service_duration_from_date(self):
-        employee = self.SudoEmployee.create(
+        employee = self.employees.create(
             {
                 "name": "Employee #9",
                 "service_hire_date": (self.today - relativedelta(years=1)),

@@ -4,13 +4,11 @@
 
 {
     "name": "HR Employee Service",
-    "version": "18.0.1.1.0",
+    "version": "19.0.1.0.0",
     "category": "Human Resources",
     "website": "https://github.com/OCA/hr",
     "author": "CorporateHub, Odoo Community Association (OCA)",
     "license": "AGPL-3",
-    "installable": True,
-    "application": False,
     "summary": "Employee service information & duration",
     "depends": ["hr"],
     "data": ["views/hr_employee.xml"],

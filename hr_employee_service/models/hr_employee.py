@@ -32,6 +32,7 @@ class HrEmployee(models.Model):
     service_termination_date = fields.Date(
         string="Termination Date",
         related="departure_date",
+        groups="hr.group_hr_user",
         help=(
             "Termination date is the last day the employee actually works and"
             " this date is used for accrual leave allocations calculation"
