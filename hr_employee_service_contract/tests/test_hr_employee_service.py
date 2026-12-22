@@ -4,143 +4,74 @@
 from dateutil.relativedelta import relativedelta
 
 from odoo import fields
-from odoo.tests import common
+from odoo.tests import TransactionCase, new_test_user, tagged
 
 
-class TestHrEmployeeService(common.TransactionCase):
-    def setUp(self):
-        super().setUp()
+@tagged("post_install", "-at_install")
+class TestHrEmployeeService(TransactionCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.today = fields.Date.today()
 
-        self.today = fields.Date.today()
-        self.now = fields.Datetime.now()
-        self.Employee = self.env["hr.employee"]
-        self.SudoEmployee = self.Employee.sudo()
-        self.Contract = self.env["hr.contract"]
-        self.SudoContract = self.Contract.sudo()
-
-    def test_1(self):
-        employee = self.SudoEmployee.create(
+    def _create_employee(self, start, end=False):
+        return self.env["hr.employee"].create(
             {
-                "name": "Employee #1",
-                "contract_ids": [
-                    (
-                        0,
-                        0,
-                        {
-                            "name": "Employee #1 Contract #1",
-                            "wage": 5000.0,
-                            "state": "close",
-                            "date_start": self.today - relativedelta(years=3),
-                            "date_end": self.today - relativedelta(years=1),
-                        },
-                    )
-                ],
+                "name": "Employee",
+                "date_version": start,
+                "contract_date_start": start,
+                "contract_date_end": end,
             }
         )
 
-        self.assertEqual(
-            employee.service_start_date, self.today - relativedelta(years=3)
-        )
-        self.assertEqual(
-            employee.service_termination_date, self.today - relativedelta(years=1)
-        )
+    def test_closed_contract(self):
+        start = self.today - relativedelta(years=3)
+        end = self.today - relativedelta(years=1)
+        employee = self._create_employee(start, end)
+        self.assertEqual(employee.service_start_date, start)
+        self.assertEqual(employee.service_termination_date, end)
+        self.assertEqual(employee.service_duration_years, 2)
 
-    def test_2(self):
-        employee = self.SudoEmployee.create(
+    def test_open_contract(self):
+        start = self.today - relativedelta(years=3)
+        employee = self._create_employee(start)
+        self.assertEqual(employee.service_start_date, start)
+        self.assertFalse(employee.service_termination_date)
+
+    def test_closed_and_open_contracts(self):
+        start = self.today - relativedelta(years=5)
+        employee = self._create_employee(start, self.today - relativedelta(years=1))
+        second_start = self.today - relativedelta(months=6)
+        version = employee.create_version(
             {
-                "name": "Employee #2",
-                "contract_ids": [
-                    (
-                        0,
-                        0,
-                        {
-                            "name": "Employee #2 Contract #1",
-                            "wage": 5000.0,
-                            "state": "open",
-                            "date_start": self.today - relativedelta(years=3),
-                        },
-                    )
-                ],
+                "date_version": second_start,
+                "contract_date_start": second_start,
+                "contract_date_end": False,
             }
         )
+        self.assertEqual(employee.service_start_date, start)
+        self.assertEqual(employee.last_contract_id, version)
+        self.assertFalse(employee.service_termination_date)
 
-        self.assertEqual(
-            employee.service_start_date, self.today - relativedelta(years=3)
+    def test_contract_dates_changed(self):
+        start = self.today - relativedelta(years=3)
+        employee = self._create_employee(start)
+        end = self.today - relativedelta(days=1)
+        employee.version_id.contract_date_end = end
+        self.assertEqual(employee.service_termination_date, end)
+
+    def test_without_contract(self):
+        employee = self.env["hr.employee"].create(
+            {"name": "Employee", "contract_date_start": False}
         )
-        self.assertEqual(employee.service_termination_date, False)
+        self.assertFalse(employee.first_contract_id)
+        self.assertFalse(employee.service_start_date)
+        self.assertFalse(employee.service_termination_date)
 
-    def test_3(self):
-        employee = self.SudoEmployee.create(
-            {
-                "name": "Employee #3",
-                "contract_ids": [
-                    (
-                        0,
-                        0,
-                        {
-                            "name": "Employee #3 Contract #1",
-                            "wage": 5000.0,
-                            "state": "close",
-                            "date_start": self.today - relativedelta(years=5),
-                            "date_end": self.today - relativedelta(years=1),
-                        },
-                    ),
-                    (
-                        0,
-                        0,
-                        {
-                            "name": "Employee #3 Contract #2",
-                            "wage": 5000.0,
-                            "state": "open",
-                            "date_start": self.today - relativedelta(months=6),
-                        },
-                    ),
-                ],
-            }
-        )
-
-        self.assertEqual(
-            employee.service_start_date, self.today - relativedelta(years=5)
-        )
-        self.assertEqual(employee.service_termination_date, False)
-
-    def test_4(self):
-        employee = self.SudoEmployee.create(
-            {
-                "name": "Employee #4",
-                "contract_ids": [
-                    (
-                        0,
-                        0,
-                        {
-                            "name": "Employee #4 Contract #1",
-                            "wage": 5000.0,
-                            "state": "close",
-                            "date_start": self.today - relativedelta(years=5),
-                            "date_end": self.today - relativedelta(years=1),
-                        },
-                    ),
-                    (
-                        0,
-                        0,
-                        {
-                            "name": "Employee #4 Contract #2",
-                            "wage": 5000.0,
-                            "state": "close",
-                            "date_start": self.today - relativedelta(months=6),
-                        },
-                    ),
-                ],
-            }
-        )
-
-        self.assertEqual(
-            employee.service_start_date, self.today - relativedelta(years=5)
-        )
-        self.assertEqual(employee.service_termination_date, False)
-
-    def test_5(self):
-        employee = self.SudoEmployee.create({"name": "Employee #5"})
-
-        self.assertEqual(employee.service_start_date, False)
-        self.assertEqual(employee.service_termination_date, False)
+    def test_hr_officer_reads_service(self):
+        # the contract dates are only for the managers, the service ones are not
+        start = self.today - relativedelta(years=3)
+        employee = self._create_employee(start)
+        officer = new_test_user(self.env, "service.officer", groups="hr.group_hr_user")
+        employee.invalidate_recordset()
+        self.assertEqual(employee.with_user(officer).service_start_date, start)

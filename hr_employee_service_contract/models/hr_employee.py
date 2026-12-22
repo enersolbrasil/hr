@@ -10,63 +10,70 @@ class HrEmployee(models.Model):
     _inherit = "hr.employee"
 
     first_contract_id = fields.Many2one(
-        "hr.contract",
+        "hr.version",
         compute="_compute_first_contract_id",
         store=True,
         prefetch=False,
-        string="First Contract",
+        groups="hr.group_hr_user",
         help="First contract of the employee",
     )
     last_contract_id = fields.Many2one(
-        "hr.contract",
+        "hr.version",
         compute="_compute_last_contract_id",
         store=True,
         prefetch=False,
-        string="Last Contract",
+        groups="hr.group_hr_user",
         help="Last contract of the employee",
     )
     service_start_date = fields.Date(
         string="Start Date",
         readonly=True,
-        related="first_contract_id.date_start",
+        related="first_contract_id.contract_date_start",
         prefetch=False,
     )
     service_termination_date = fields.Date(
         string="Termination Date",
         readonly=True,
-        related="last_contract_id.date_end",
+        related="last_contract_id.contract_date_end",
         prefetch=False,
     )
 
     def _get_service_contracts(self):
-        """Return the contracts of the employee that count for its service."""
+        """Return the versions of the employee that count for its service.
+
+        The contracts are the versions with a contract start date.
+        """
         self.ensure_one()
-        return self.contract_ids.filtered_domain(self._get_contract_filter()).filtered(
-            "date_start"
+        return self.version_ids.filtered("contract_date_start").filtered_domain(
+            self._get_service_contract_domain()
         )
 
-    @api.depends("contract_ids", "contract_ids.state", "contract_ids.date_start")
+    @api.model
+    def _get_service_contract_domain(self):
+        """Hook to restrict the contracts that count for the service."""
+        return []
+
+    @api.depends("version_ids", "version_ids.contract_date_start")
     def _compute_first_contract_id(self):
         # The contracts are read through the prefetched one2many instead of one
         # search per employee
         for employee in self:
             employee.first_contract_id = employee._get_service_contracts().sorted(
-                "date_start"
+                "contract_date_start"
             )[:1]
 
     @api.depends(
-        "contract_ids",
-        "contract_ids.state",
-        "contract_ids.date_start",
-        "contract_ids.date_end",
+        "version_ids",
+        "version_ids.contract_date_start",
+        "version_ids.contract_date_end",
     )
     def _compute_last_contract_id(self):
         for employee in self:
             # Open-ended contracts come first, then the latest end and start dates
             employee.last_contract_id = employee._get_service_contracts().sorted(
-                lambda contract: (
-                    contract.date_end or date.max,
-                    contract.date_start,
+                lambda version: (
+                    version.contract_date_end or date.max,
+                    version.contract_date_start,
                 ),
                 reverse=True,
             )[:1]
@@ -75,15 +82,3 @@ class HrEmployee(models.Model):
     def _onchange_service_hire_date(self):  # pragma: no cover
         # Do nothing
         pass
-
-    def _get_contract_filter(self):
-        self.ensure_one()
-
-        return [
-            ("employee_id", "=", self.id),
-            ("state", "in", self._get_service_contract_states()),
-        ]
-
-    @api.model
-    def _get_service_contract_states(self):
-        return ["open", "pending", "close"]
