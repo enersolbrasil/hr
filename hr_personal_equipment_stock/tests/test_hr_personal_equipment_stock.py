@@ -1,6 +1,7 @@
 # Copyright 2021 Creu Blanca
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
+from odoo import Command
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase
 
@@ -179,6 +180,98 @@ class TestHRPersonalEquipment(TransactionCase):
         picking._action_done()
         self.assertEqual(allocation.qty_delivered, allocation.quantity)
         self.assertEqual(allocation.state, "valid")
+
+    def _deliver(self, allocation, lots=None):
+        """Deliver the whole allocation and return its transfer."""
+        move = allocation.move_ids.filtered(lambda m: m.state not in ("done", "cancel"))
+        if lots:
+            move.lot_ids = lots
+        move.quantity = allocation.quantity
+        move.picked = True
+        move.picking_id._action_done()
+        return move.picking_id
+
+    def _return(self, picking, quantity, exchange=False):
+        """Return ``quantity`` units of the picking and return the new transfer."""
+        wizard = (
+            self.env["stock.return.picking"]
+            .with_context(active_id=picking.id, active_model="stock.picking")
+            .create({"picking_id": picking.id})
+        )
+        wizard.product_return_moves.quantity = quantity
+        action = (
+            wizard.action_create_exchanges()
+            if exchange
+            else wizard.action_create_returns()
+        )
+        picking = self.env["stock.picking"].browse(action["res_id"])
+        picking.move_ids.quantity = quantity
+        picking.move_ids.picked = True
+        picking._action_done()
+        return picking
+
+    def test_qty_delivered_return(self):
+        self.personal_equipment_request.accept_request()
+        allocation = self.personal_equipment_request.line_ids[0]
+        picking = self._deliver(allocation)
+        self.assertEqual(allocation.qty_delivered, 3)
+        return_picking = self._return(picking, 1)
+        self.assertEqual(allocation.qty_delivered, 2)
+        # the return of a return delivers the equipment again
+        self._return(return_picking, 1)
+        self.assertEqual(allocation.qty_delivered, 3)
+
+    def test_qty_delivered_exchange(self):
+        # the exchange is procured in the destination of the delivery
+        self.route.rule_ids.location_dest_from_rule = True
+        self.personal_equipment_request.accept_request()
+        allocation = self.personal_equipment_request.line_ids[0]
+        picking = self._deliver(allocation)
+        self._return(picking, 3, exchange=True)
+        self.assertEqual(allocation.qty_delivered, 0)
+        self._deliver(allocation)
+        self.assertEqual(allocation.qty_delivered, 3)
+
+    def test_qty_delivered_same_product_twice(self):
+        request = self.personal_equipment_request
+        product = self.product_personal_equipment_1.product_variant_id
+        request.line_ids[1].write({"product_id": product.id, "quantity": 2})
+        request.accept_request()
+        for allocation in request.line_ids:
+            allocation.move_ids.quantity = allocation.quantity
+            allocation.move_ids.picked = True
+        request.picking_ids._action_done()
+        self.assertEqual(request.line_ids.mapped("qty_delivered"), [3, 2])
+
+    def test_lot_ids(self):
+        product = self.product_personal_equipment_1.product_variant_id
+        product.write({"is_storable": True, "tracking": "serial"})
+        lots = self.env["stock.lot"].create(
+            [{"name": f"PPE-{number}", "product_id": product.id} for number in range(3)]
+        )
+        self.personal_equipment_request.accept_request()
+        allocation = self.personal_equipment_request.line_ids[0]
+        self.assertFalse(allocation.lot_ids)
+        picking = self._deliver(allocation, lots)
+        self.assertEqual(allocation.lot_ids, lots)
+        self._return(picking, 3)
+        self.assertFalse(allocation.lot_ids)
+
+    def test_officer_accept_request(self):
+        """The officer needs neither HR nor inventory rights."""
+        self.user.group_ids = [
+            Command.set(
+                [
+                    self.env.ref("base.group_user").id,
+                    self.env.ref(
+                        "hr_personal_equipment_request.personal_equipment_group_officer"
+                    ).id,
+                ]
+            )
+        ]
+        self.personal_equipment_request.accept_request()
+        self.assertEqual(self.personal_equipment_request.state, "accepted")
+        self.assertEqual(len(self.personal_equipment_request.sudo().picking_ids), 1)
 
     def test_quantity_delivered_skip_procurement(self):
         allocation = self.personal_equipment_request.line_ids[1]

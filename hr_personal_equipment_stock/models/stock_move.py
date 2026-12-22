@@ -16,6 +16,19 @@ class StockMove(models.Model):
         distinct_fields.append("personal_equipment_id")
         return distinct_fields
 
+    def _is_personal_equipment_return(self):
+        """Whether the move takes back delivered equipment.
+
+        The return of a return delivers the equipment again.
+        """
+        self.ensure_one()
+        is_return = False
+        origin = self.origin_returned_move_id
+        while origin:
+            is_return = not is_return
+            origin = origin.origin_returned_move_id
+        return is_return
+
     def _action_cancel(self):
         res = super()._action_cancel()
         for rec in self.sudo():

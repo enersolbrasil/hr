@@ -1,6 +1,8 @@
 # Copyright 2021 Creu Blanca
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
+from collections import defaultdict
+
 from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
 
@@ -26,6 +28,13 @@ class HrPersonalEquipment(models.Model):
     move_ids = fields.One2many(
         "stock.move", "personal_equipment_id", string="Stock Moves"
     )
+    lot_ids = fields.Many2many(
+        "stock.lot",
+        string="Lots/Serial Numbers",
+        compute="_compute_lot_ids",
+        compute_sudo=True,
+        groups="stock.group_stock_user",
+    )
     skip_procurement = fields.Boolean(compute="_compute_skip_procurement")
 
     @api.depends("state", "product_id", "product_id.type")
@@ -33,23 +42,48 @@ class HrPersonalEquipment(models.Model):
         for record in self:
             record.skip_procurement = record._skip_procurement()
 
+    def _get_delivery_moves(self):
+        """Done moves of the allocation, both deliveries and returns."""
+        self.ensure_one()
+        return self.move_ids.filtered(
+            lambda move: move.state == "done" and move.product_id == self.product_id
+        )
+
     @api.depends(
         "move_ids.state",
         "move_ids.quantity",
         "move_ids.product_uom",
+        "move_ids.origin_returned_move_id",
     )
     def _compute_qty_delivered(self):
         for line in self:
             qty = 0.0
-            for move in line.move_ids.filtered(
-                lambda r, line=line: (
-                    r.state == "done" and line.product_id == r.product_id
-                )
-            ):
-                qty += move.product_uom._compute_quantity(
+            for move in line._get_delivery_moves():
+                moved_qty = move.product_uom._compute_quantity(
                     move.quantity, line.product_uom_id
                 )
+                qty += -moved_qty if move._is_personal_equipment_return() else moved_qty
             line.qty_delivered = qty
+
+    @api.depends(
+        "move_ids.state",
+        "move_ids.origin_returned_move_id",
+        "move_ids.move_line_ids.lot_id",
+        "move_ids.move_line_ids.quantity_product_uom",
+    )
+    def _compute_lot_ids(self):
+        for line in self:
+            qty_by_lot = defaultdict(float)
+            for move in line._get_delivery_moves():
+                sign = -1 if move._is_personal_equipment_return() else 1
+                for move_line in move.move_line_ids.filtered("lot_id"):
+                    qty_by_lot[move_line.lot_id] += (
+                        sign * move_line.quantity_product_uom
+                    )
+            uom = line.product_id.uom_id
+            line.lot_ids = self.env["stock.lot"].union(
+                *(lot for lot, qty in qty_by_lot.items() if uom.compare(qty, 0) > 0)
+            )
 
     def _skip_procurement(self):
         return self.product_id.type == "service"

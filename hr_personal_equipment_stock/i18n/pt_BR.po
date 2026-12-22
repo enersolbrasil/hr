@@ -177,3 +177,13 @@ msgstr ""
 #: model:ir.model,name:hr_personal_equipment_stock.model_stock_reference
 msgid "Reference between stock documents"
 msgstr "Referência entre documentos de estoque"
+
+#. module: hr_personal_equipment_stock
+#: model:ir.model.fields,field_description:hr_personal_equipment_stock.field_hr_personal_equipment__lot_ids
+msgid "Lots/Serial Numbers"
+msgstr "Lotes/Números de série"
+
+#. module: hr_personal_equipment_stock
+#: model:ir.model,name:hr_personal_equipment_stock.model_stock_return_picking
+msgid "Return Picking"
+msgstr "Transferência de devolução"
