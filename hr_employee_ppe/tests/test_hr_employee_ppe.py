@@ -11,12 +11,12 @@ from odoo.tests import TransactionCase
 
 # a transparent 1x1 PNG image
 SIGNATURE = (
-    b"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42"
-    b"mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+    b"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8A"
+    b"AAAASUVORK5CYII="
 )
 
 
-class TestHREmployeePPE(TransactionCase):
+class TestHREmployeePPE(TransactionCase):  # pylint: disable=too-many-public-methods
     def setUp(self):
         super().setUp()
         self.product_employee_ppe_expirable = self.env["product.template"].create(
@@ -47,7 +47,7 @@ class TestHREmployeePPE(TransactionCase):
                     "name": "Test User",
                     "login": "user@test.com",
                     "email": "user@test.com",
-                    "groups_id": [
+                    "group_ids": [
                         (4, self.env.ref("base.group_user").id),
                         (4, self.env.ref("hr.group_hr_user").id),
                     ],

@@ -3,7 +3,7 @@
 
 {
     "name": "Personal Protective Equipment (PPE) Management",
-    "version": "18.0.1.1.0",
+    "version": "19.0.1.0.0",
     "author": "Escodoo, Odoo Community Association (OCA)",
     "maintainers": ["marcelsavegnago", "eduaparicio"],
     "images": ["static/description/banner.png"],
@@ -22,5 +22,4 @@
         "reports/hr_employee_ppe_report_template.xml",
         "reports/hr_employee_ppe_report.xml",
     ],
-    "installable": True,
 }

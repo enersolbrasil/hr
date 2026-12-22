@@ -69,8 +69,8 @@ class HrPersonalEquipment(models.Model):
             ):
                 raise UserError(
                     self.env._(
-                        "The certification of %(product)s expired on %(date)s, so "
-                        "it cannot be delivered.",
+                        "The certification of %(product)s expired on %(date)s, "
+                        "so it cannot be delivered.",
                         product=rec.product_id.display_name,
                         date=format_date(self.env, expiry_date),
                     )
