@@ -16,6 +16,6 @@ class ResCompany(models.Model):
     )
     personal_equipment_auto_validate = fields.Boolean(
         string="Validate Personal Equipment Transfers",
-        help="Validate the transfers of the equipment requests as soon as all "
-        "their products are reserved.",
+        help="Validate the transfers of the equipment requests as soon as all their "
+        "products are reserved.",
     )

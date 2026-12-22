@@ -1,5 +1,5 @@
 By default, the stock moves of the accepted requests are created by the
-procurement rules, so the requested products need a route that brings
+stock rules, so the requested products need a route that brings
 them to the location of the request.
 
 Alternatively, go to *Employees \> Configuration \> Settings*, section

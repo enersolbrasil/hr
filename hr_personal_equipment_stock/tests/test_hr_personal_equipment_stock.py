@@ -57,7 +57,7 @@ class TestHRPersonalEquipment(TransactionCase):
                     "name": "Test User",
                     "login": "user@test.com",
                     "email": "user@test.com",
-                    "groups_id": [
+                    "group_ids": [
                         (4, cls.env.ref("base.group_user").id),
                         (4, cls.env.ref("hr.group_hr_user").id),
                         (4, cls.env.ref("stock.group_stock_manager").id),
@@ -73,7 +73,6 @@ class TestHRPersonalEquipment(TransactionCase):
                 "name": "Product Test Personal Equipment",
                 "is_personal_equipment": True,
                 "route_ids": [(6, 0, cls.route.ids)],
-                "qty_available": 100,
                 "type": "consu",
                 "uom_id": cls.env.ref("uom.product_uom_unit").id,
             }
@@ -130,8 +129,8 @@ class TestHRPersonalEquipment(TransactionCase):
 
     def test_get_procurement_group_with_group_set(self):
         self.assertEqual(self.personal_equipment_request.state, "draft")
-        procurement_group_id = self.env["procurement.group"].create(
-            {"move_type": "direct"}
+        procurement_group_id = self.env["stock.reference"].create(
+            {"name": "Existing reference"}
         )
         self.personal_equipment_request.procurement_group_id = procurement_group_id.id
         self.assertTrue(self.personal_equipment_request.procurement_group_id)
@@ -148,11 +147,19 @@ class TestHRPersonalEquipment(TransactionCase):
             self.personal_equipment_request.procurement_group_id.id,
             procurement_group_id.id,
         )
+        self.assertEqual(
+            self.personal_equipment_request.line_ids[0].move_ids.reference_ids,
+            procurement_group_id,
+        )
 
     def test_compute_picking_count(self):
         self.assertEqual(self.personal_equipment_request.picking_count, 0)
         self.personal_equipment_request.accept_request()
         self.assertEqual(self.personal_equipment_request.picking_count, 1)
+        picking = self.personal_equipment_request.picking_ids
+        self.assertEqual(
+            picking.reference_ids, self.personal_equipment_request.procurement_group_id
+        )
 
     # hr.personal.equipment
 
@@ -205,7 +212,7 @@ class TestHRPersonalEquipment(TransactionCase):
         move.picked = True
         picking = self.personal_equipment_request.picking_ids[0]
         picking._action_done()
-        back_order = self.personal_equipment_request.picking_ids[1]
+        back_order = self.personal_equipment_request.picking_ids - picking
         back_order.action_cancel()
         self.assertEqual(allocation.qty_delivered, allocation.quantity - 1)
         self.assertEqual(allocation.state, "valid")

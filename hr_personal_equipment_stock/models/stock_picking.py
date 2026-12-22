@@ -1,7 +1,7 @@
 # Copyright 2021 Creu Blanca
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 
@@ -9,8 +9,24 @@ class StockPicking(models.Model):
     _inherit = "stock.picking"
 
     equipment_request_id = fields.Many2one(
-        related="group_id.equipment_request_id", store=True
+        "hr.personal.equipment.request",
+        compute="_compute_equipment_request_id",
+        store=True,
     )
+
+    @api.depends(
+        "move_ids.personal_equipment_id.equipment_request_id",
+        "move_ids.reference_ids.equipment_request_id",
+    )
+    def _compute_equipment_request_id(self):
+        for picking in self:
+            moves = picking.move_ids
+            # the moves of the previous steps are only linked by their reference
+            requests = (
+                moves.personal_equipment_id.equipment_request_id
+                or moves.reference_ids.equipment_request_id
+            )
+            picking.equipment_request_id = requests[:1]
 
     def _personal_equipment_auto_validate(self):
         """Validate the personal equipment transfers whose products are all
@@ -29,17 +45,13 @@ class StockPicking(models.Model):
 
     def _action_done(self):
         res = super()._action_done()
-        for picking in self:
-            if picking.equipment_request_id:
-                for move in picking.move_ids_without_package:
-                    if move.state == "done":
-                        request_lines = (
-                            picking.equipment_request_id.sudo().line_ids.filtered(
-                                lambda x, move=move: x.product_id == move.product_id
-                            )
-                        )
-                        for line in request_lines:
-                            if line.qty_delivered:
-                                if line.quantity <= line.qty_delivered:
-                                    line.validate_allocation()
+        for picking in self.filtered("equipment_request_id"):
+            products = picking.move_ids.filtered(lambda m: m.state == "done").product_id
+            picking.equipment_request_id.sudo().line_ids.filtered(
+                lambda line, products=products: (
+                    line.product_id in products
+                    and line.qty_delivered
+                    and line.quantity <= line.qty_delivered
+                )
+            ).validate_allocation()
         return res
