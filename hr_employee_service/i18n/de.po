@@ -18,18 +18,18 @@ msgstr ""
 
 #. module: hr_employee_service
 #: model_terms:ir.ui.view,arch_db:hr_employee_service.view_employee_form_inherit_extension
-msgid "<span class=\"ml8 mr8\">month(s)</span>"
-msgstr "<span class=\"ml8 mr8\">Monat(e)</span>"
+msgid "<span>month(s)</span>"
+msgstr "<span>Monat(e)</span>"
 
 #. module: hr_employee_service
 #: model_terms:ir.ui.view,arch_db:hr_employee_service.view_employee_form_inherit_extension
-msgid "<span class=\"ml8 mr8\">year(s)</span>"
-msgstr "<span class=\"ml8 mr8\">Jahr(e)</span>"
+msgid "<span>year(s)</span>"
+msgstr "<span>Jahr(e)</span>"
 
 #. module: hr_employee_service
 #: model_terms:ir.ui.view,arch_db:hr_employee_service.view_employee_form_inherit_extension
-msgid "<span class=\"ml8\">day(s)</span>"
-msgstr "<span class=\"ml8\">Tag(e)</span>"
+msgid "<span>day(s)</span>"
+msgstr "<span>Tag(e)</span>"
 
 #. module: hr_employee_service
 #: model:ir.model,name:hr_employee_service.model_hr_employee
