@@ -12,7 +12,6 @@ class HrPersonalEquipmentRequest(models.Model):
     name = fields.Char(compute="_compute_name")
     employee_id = fields.Many2one(
         comodel_name="hr.employee",
-        string="Employee",
         required=True,
         default=lambda self: self._default_employee_id(),
     )
@@ -38,8 +37,8 @@ class HrPersonalEquipmentRequest(models.Model):
     @api.depends("employee_id")
     def _compute_name(self):
         for rec in self:
-            rec.name = (
-                self.env._("Personal Equipment Request by %s") % rec.employee_id.name
+            rec.name = self.env._(
+                "Personal Equipment Request by %s", rec.employee_id.name
             )
 
     def accept_request(self):

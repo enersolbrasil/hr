@@ -188,7 +188,7 @@ msgstr "Requisição de Equipamento"
 #. module: hr_personal_equipment_request
 #: model:ir.model.fields,field_description:hr_personal_equipment_request.field_hr_employee__equipment_request_count
 msgid "Equipment Request Count"
-msgstr "Contagem Requisição de Equipamento"
+msgstr "Quantidade de requisições de equipamento"
 
 #. module: hr_personal_equipment_request
 #: model_terms:ir.ui.view,arch_db:hr_personal_equipment_request.hr_employee_form_view
@@ -229,11 +229,6 @@ msgstr "Seguidores (Parceiros)"
 #: model:ir.model.fields,help:hr_personal_equipment_request.field_hr_personal_equipment_request__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
 msgstr "Ícone Font Awesome ex. fa-tasks"
-
-#. module: hr_personal_equipment_request
-#: model_terms:ir.ui.view,arch_db:hr_personal_equipment_request.hr_personal_equipment_search_view
-msgid "Group By"
-msgstr "Agrupar por"
 
 #. module: hr_personal_equipment_request
 #: model:ir.model.fields,field_description:hr_personal_equipment_request.field_hr_personal_equipment__has_message
@@ -485,3 +480,8 @@ msgstr "Mensagens do site"
 #: model:ir.model.fields,help:hr_personal_equipment_request.field_hr_personal_equipment_request__website_message_ids
 msgid "Website communication history"
 msgstr "Histórico de comunicação do site"
+
+#. module: hr_personal_equipment_request
+#: model:ir.model.fields,field_description:hr_personal_equipment_request.field_hr_personal_equipment__allowed_uom_ids
+msgid "Allowed Uom"
+msgstr "Unidades permitidas"

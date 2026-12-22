@@ -37,7 +37,7 @@ class TestHRPersonalEquipmentRequest(BaseCommon):
                         "name": "Test User",
                         "login": "user@test.com",
                         "email": "user@test.com",
-                        "groups_id": [
+                        "group_ids": [
                             Command.link(cls.env.ref("base.group_user").id),
                             Command.link(cls.env.ref("hr.group_hr_user").id),
                         ],
@@ -80,7 +80,7 @@ class TestHRPersonalEquipmentRequest(BaseCommon):
         self.assertTrue(self.personal_equipment_request.name)
         self.assertEqual(
             self.personal_equipment_request.name,
-            self.env._("Personal Equipment Request by %s") % "Employee Test",
+            self.env._("Personal Equipment Request by %s", "Employee Test"),
         )
 
     def test_request_default_employee(self):
@@ -110,14 +110,16 @@ class TestHRPersonalEquipmentRequest(BaseCommon):
             "Product Test Personal Equipment 1 to Employee Test",
         )
 
-    def test_onchange_uom_id(self):
-        self.assertFalse(self.personal_equipment_request.line_ids[0].product_uom_id)
-        self.personal_equipment_request.line_ids[0]._onchange_uom_id()
-        self.assertTrue(self.personal_equipment_request.line_ids[0].product_uom_id)
-        self.assertEqual(
-            self.personal_equipment_request.line_ids[0].product_uom_id,
-            self.product_personal_equipment_1.uom_id,
-        )
+    def test_product_uom(self):
+        allocation = self.personal_equipment_request.line_ids[0]
+        product = self.product_personal_equipment_1
+        dozen = self.env.ref("uom.product_uom_dozen")
+        self.assertEqual(allocation.product_uom_id, product.uom_id)
+        self.assertEqual(allocation.allowed_uom_ids, product.uom_id)
+        product.uom_ids = dozen
+        self.assertEqual(allocation.allowed_uom_ids, product.uom_id | dozen)
+        allocation.product_uom_id = dozen
+        self.assertEqual(allocation.product_uom_id, dozen)
 
     def test_validate_allocation(self):
         self.personal_equipment_request.accept_request()
