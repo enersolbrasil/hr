@@ -17,7 +17,7 @@
                     type="object"
                     name="action_view_ppe_report"
                     string="Print Receipt of PPE"
-                    groups="hr.group_hr_user"
+                    groups="hr_personal_equipment_request.personal_equipment_group_officer"
                     invisible="(not contains_ppe) or state not in ['draft', 'accepted']"
                 />
             </xpath>
@@ -34,7 +34,10 @@
             <xpath expr="//notebook//field[@name='start_date']" position="after">
                 <field name="expire_ppe" string="Expirable" />
                 <field name="expiry_date" />
-                <field name="certification" groups="hr.group_hr_user" />
+                <field
+                    name="certification"
+                    groups="hr_personal_equipment_request.personal_equipment_group_officer"
+                />
             </xpath>
             <xpath expr="//notebook" position="inside">
                 <page

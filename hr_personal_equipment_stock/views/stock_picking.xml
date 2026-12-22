@@ -11,7 +11,10 @@
                 expr="//page[@name='extra']//group//field[@name='company_id']"
                 position="after"
             >
-                <field name="equipment_request_id" groups="hr.group_hr_user" />
+                <field
+                    name="equipment_request_id"
+                    groups="hr_personal_equipment_request.personal_equipment_group_officer"
+                />
             </xpath>
         </field>
     </record>

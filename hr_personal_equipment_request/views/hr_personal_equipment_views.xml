@@ -17,7 +17,7 @@
                         confirm="Are you sure you want to validate this personal equipment allocation?"
                         class="oe_highlight"
                         invisible="state != 'accepted'"
-                        groups="hr.group_hr_user"
+                        groups="hr_personal_equipment_request.personal_equipment_group_officer"
                     />
                     <button
                         type="object"
@@ -25,7 +25,7 @@
                         name="expire_allocation"
                         confirm="Are you sure you want to expire this personal equipment allocation?"
                         invisible="state != 'valid'"
-                        groups="hr.group_hr_user"
+                        groups="hr_personal_equipment_request.personal_equipment_group_officer"
                     />
                     <field
                         name="state"
@@ -39,7 +39,7 @@
                         <field
                             name="employee_id"
                             readonly="state != 'draft'"
-                            groups="hr.group_hr_user"
+                            groups="hr_personal_equipment_request.personal_equipment_group_officer"
                         />
                         <field name="product_id" readonly="state != 'draft'" />
                         <field name="quantity" readonly="state != 'draft'" />
@@ -83,7 +83,10 @@
             >
                 <field name="name" column_invisible="1" />
                 <field name="product_id" />
-                <field name="employee_id" groups="hr.group_hr_user" />
+                <field
+                    name="employee_id"
+                    groups="hr_personal_equipment_request.personal_equipment_group_officer"
+                />
                 <field name="quantity" />
                 <field name="product_uom_id" />
                 <field name="start_date" />
@@ -108,7 +111,10 @@
                                 <field name="product_uom_id" class="ms-1" />
                             </span>
                         </div>
-                        <field name="employee_id" groups="hr.group_hr_user" />
+                        <field
+                            name="employee_id"
+                            groups="hr_personal_equipment_request.personal_equipment_group_officer"
+                        />
                         <footer name="dates" class="small text-muted">
                             <span t-if="record.start_date.raw_value" title="Start Date">
                                 <i
@@ -145,7 +151,10 @@
             <search>
                 <field name="name" />
                 <field name="state" />
-                <field name="employee_id" groups="hr.group_hr_user" />
+                <field
+                    name="employee_id"
+                    groups="hr_personal_equipment_request.personal_equipment_group_officer"
+                />
                 <field name="product_id" />
                 <group name="group_by">
                     <filter

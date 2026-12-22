@@ -377,6 +377,9 @@ ul.auto-toc {
 <p><a class="reference external image-reference" href="https://odoo-community.org/page/development-status"><img alt="Beta" src="https://img.shields.io/badge/maturity-Beta-yellow.png" /></a> <a class="reference external image-reference" href="http://www.gnu.org/licenses/agpl-3.0-standalone.html"><img alt="License: AGPL-3" src="https://img.shields.io/badge/license-AGPL--3-blue.png" /></a> <a class="reference external image-reference" href="https://github.com/OCA/hr/tree/19.0/hr_personal_equipment_request"><img alt="OCA/hr" src="https://img.shields.io/badge/github-OCA%2Fhr-lightgray.png?logo=github" /></a> <a class="reference external image-reference" href="https://translation.odoo-community.org/projects/hr-19-0/hr-19-0-hr_personal_equipment_request"><img alt="Translate me on Weblate" src="https://img.shields.io/badge/weblate-Translate%20me-F47D42.png" /></a> <a class="reference external image-reference" href="https://runboat.odoo-community.org/builds?repo=OCA/hr&amp;target_branch=19.0"><img alt="Try me on Runboat" src="https://img.shields.io/badge/runboat-Try%20me-875A7B.png" /></a></p>
 <p>This module allows to create a personal equipment request and manage
 allocation of employee personal equipment.</p>
+<p>The users of the <em>Personal Equipment Officer</em> group manage the personal
+equipment and its requests without accessing the private data of the
+employees.</p>
 <p><strong>Table of contents</strong></p>
 <div class="contents local topic" id="contents">
 <ul class="simple">
@@ -400,18 +403,18 @@ additional fields are needed).</p>
 <p>To create a personal equipment request, a common user should follow the
 next steps: 1. Go to menu <em>Employees -&gt; Personal Equipment-&gt; Employee
 Personal Equipment Request</em> 2. Current employee is set as default. (An
-Hr Officer can change the employee if needed). 3. At <em>Personal
-Equipment</em> select the equipments you want to request. 4. Add
+Personal Equipment Officer can change the employee if needed). 3. At
+<em>Personal Equipment</em> select the equipments you want to request. 4. Add
 “Observations” at <em>Observations</em> if desired.</p>
-<p>Then, an HR Manager should: 1. If everything is correct, “Accept” the
-request. 2. Finally, when the equipment is given to the employee, the
-allocation should be validated. This can be done in two ways: a) Click
-the allocation in the equipment request that you want to validate, the
-form view will be opened, and click “Validate”. b) Go to <em>Employees -&gt;
-Personal Equipment-&gt; Allocations</em>. Select the corresponding allocation
-and click “Validate”.</p>
-<p>A common user can only see its own allocations. The HR Officer can see
-all of them.</p>
+<p>Then, a Personal Equipment Officer should: 1. If everything is correct,
+“Accept” the request. 2. Finally, when the equipment is given to the
+employee, the allocation should be validated. This can be done in two
+ways: a) Click the allocation in the equipment request that you want to
+validate, the form view will be opened, and click “Validate”. b) Go to
+<em>Employees -&gt; Personal Equipment-&gt; Allocations</em>. Select the
+corresponding allocation and click “Validate”.</p>
+<p>A common user can only see its own allocations. The Personal Equipment
+Officer can see all of them.</p>
 <p>The allocations can also be followed in a kanban view, grouped by state.</p>
 <p>If needed, the allocation can be expired clicking the button “Expire”,
 which can be found at the allocation form view.</p>
@@ -441,6 +444,10 @@ If you spotted it first, help us to smash it by providing a detailed and welcome
 </ul>
 </li>
 <li><tt class="docutils literal">Heliconia Solutions Pvt. Ltd. <span class="pre">&lt;https://www.heliconia.io&gt;</span></tt>_</li>
+<li><a class="reference external" href="https://www.pytech.it">PyTech</a>:<ul>
+<li>Simone Rubino &lt;<a class="reference external" href="mailto:simone.rubino&#64;pytech.it">simone.rubino&#64;pytech.it</a>&gt;</li>
+</ul>
+</li>
 </ul>
 </div>
 <div class="section" id="maintainers">

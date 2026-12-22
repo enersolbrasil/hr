@@ -485,3 +485,13 @@ msgstr "Histórico de comunicação do site"
 #: model:ir.model.fields,field_description:hr_personal_equipment_request.field_hr_personal_equipment__allowed_uom_ids
 msgid "Allowed Uom"
 msgstr "Unidades permitidas"
+
+#. module: hr_personal_equipment_request
+#: model:res.groups,name:hr_personal_equipment_request.personal_equipment_group_officer
+msgid "Personal Equipment Officer"
+msgstr "Responsável por equipamentos"
+
+#. module: hr_personal_equipment_request
+#: model:res.groups,comment:hr_personal_equipment_request.personal_equipment_group_officer
+msgid "The user will be able to manage the personal equipment and its requests, without accessing the private data of the employees."
+msgstr "O usuário pode gerenciar os equipamentos pessoais e suas requisições, sem acessar os dados privados dos funcionários."

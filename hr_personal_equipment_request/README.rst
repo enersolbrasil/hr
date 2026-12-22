@@ -35,6 +35,10 @@ Hr Personal Equipment Request
 This module allows to create a personal equipment request and manage
 allocation of employee personal equipment.
 
+The users of the *Personal Equipment Officer* group manage the personal
+equipment and its requests without accessing the private data of the
+employees.
+
 **Table of contents**
 
 .. contents::
@@ -52,20 +56,20 @@ additional fields are needed).
 To create a personal equipment request, a common user should follow the
 next steps: 1. Go to menu *Employees -> Personal Equipment-> Employee
 Personal Equipment Request* 2. Current employee is set as default. (An
-Hr Officer can change the employee if needed). 3. At *Personal
-Equipment* select the equipments you want to request. 4. Add
+Personal Equipment Officer can change the employee if needed). 3. At
+*Personal Equipment* select the equipments you want to request. 4. Add
 "Observations" at *Observations* if desired.
 
-Then, an HR Manager should: 1. If everything is correct, "Accept" the
-request. 2. Finally, when the equipment is given to the employee, the
-allocation should be validated. This can be done in two ways: a) Click
-the allocation in the equipment request that you want to validate, the
-form view will be opened, and click "Validate". b) Go to *Employees ->
-Personal Equipment-> Allocations*. Select the corresponding allocation
-and click "Validate".
+Then, a Personal Equipment Officer should: 1. If everything is correct,
+"Accept" the request. 2. Finally, when the equipment is given to the
+employee, the allocation should be validated. This can be done in two
+ways: a) Click the allocation in the equipment request that you want to
+validate, the form view will be opened, and click "Validate". b) Go to
+*Employees -> Personal Equipment-> Allocations*. Select the
+corresponding allocation and click "Validate".
 
-A common user can only see its own allocations. The HR Officer can see
-all of them.
+A common user can only see its own allocations. The Personal Equipment
+Officer can see all of them.
 
 The allocations can also be followed in a kanban view, grouped by state.
 
@@ -99,6 +103,9 @@ Contributors
   - Antoni Marroig <amarroig@apsl.net>
 
 - ``Heliconia Solutions Pvt. Ltd. <https://www.heliconia.io>``\ \_
+- `PyTech <https://www.pytech.it>`__:
+
+  - Simone Rubino <simone.rubino@pytech.it>
 
 Maintainers
 -----------
