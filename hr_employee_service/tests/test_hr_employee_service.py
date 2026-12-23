@@ -126,6 +126,35 @@ class TestHrEmployeeService(common.TransactionCase):
 
         self.assertEqual(employee.service_duration, 0)
 
+    def test_future_termination_date(self):
+        employee = self.employees.create(
+            {
+                "name": "Employee #10",
+                "service_start_date": (self.today - relativedelta(months=1)),
+                "departure_date": (self.today + relativedelta(years=1)),
+            }
+        )
+        start = employee.service_start_date
+
+        self.assertEqual(employee.service_duration, (self.today - start).days)
+        self.assertEqual(employee.service_duration_years, 0)
+        self.assertEqual(employee.service_duration_months, 1)
+        self.assertEqual(employee.service_duration_days, 0)
+
+    def test_past_termination_date(self):
+        start = self.today - relativedelta(years=3)
+        end = self.today - relativedelta(years=1)
+        employee = self.employees.create(
+            {
+                "name": "Employee #11",
+                "service_start_date": start,
+                "departure_date": end,
+            }
+        )
+
+        self.assertEqual(employee.service_duration, (end - start).days)
+        self.assertEqual(employee.service_duration_years, 2)
+
     def test_get_service_duration_from_date(self):
         employee = self.employees.create(
             {

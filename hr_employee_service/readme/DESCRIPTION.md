@@ -16,3 +16,6 @@ accrual allocations.
 The hire date and the length of service in years can also be shown as
 optional columns of the employee list, and the hire date can be used to
 search employees.
+
+The length of service is counted until the termination date or until
+today, whichever comes first.

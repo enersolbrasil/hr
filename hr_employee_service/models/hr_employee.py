@@ -63,12 +63,20 @@ class HrEmployee(models.Model):
         compute="_compute_service_duration_display",
     )
 
+    def _get_service_until(self):
+        """Return the date until which the service of the employee is counted.
+
+        The days to come are not service yet, so a termination date in the future
+        (e.g. the end of a fixed-term contract) does not count until it is reached.
+        """
+        self.ensure_one()
+        today = fields.Date.context_today(self)
+        return min(self.service_termination_date or today, today)
+
     @api.depends("service_start_date", "service_termination_date")
     def _compute_service_duration(self):
         for record in self:
-            service_until = (
-                record.service_termination_date or fields.Date.context_today(record)
-            )
+            service_until = record._get_service_until()
             if record.service_start_date and service_until > record.service_start_date:
                 service_since = record.service_start_date
                 service_duration = fabs(
@@ -81,9 +89,7 @@ class HrEmployee(models.Model):
     @api.depends("service_start_date", "service_termination_date")
     def _compute_service_duration_display(self):
         for record in self:
-            service_until = (
-                record.service_termination_date or fields.Date.context_today(record)
-            )
+            service_until = record._get_service_until()
             if record.service_start_date and service_until > record.service_start_date:
                 service_duration = relativedelta(
                     service_until, record.service_start_date
