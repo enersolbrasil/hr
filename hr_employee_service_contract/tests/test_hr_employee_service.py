@@ -53,6 +53,21 @@ class TestHrEmployeeService(TransactionCase):
         self.assertEqual(employee.last_contract_id, version)
         self.assertFalse(employee.service_termination_date)
 
+    def test_fixed_term_contract(self):
+        start = self.today - relativedelta(days=10)
+        end = self.today + relativedelta(days=80)
+        employee = self._create_employee(start, end)
+        self.assertEqual(employee.service_termination_date, end)
+        self.assertEqual(employee.service_duration, 10)
+
+    def test_new_version_same_contract(self):
+        start = self.today - relativedelta(years=3)
+        employee = self._create_employee(start)
+        employee.create_version({"date_version": self.today - relativedelta(years=1)})
+        self.assertEqual(employee.service_start_date, start)
+        self.assertFalse(employee.service_termination_date)
+        self.assertEqual(employee.service_duration_years, 3)
+
     def test_contract_dates_changed(self):
         start = self.today - relativedelta(years=3)
         employee = self._create_employee(start)
