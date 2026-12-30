@@ -22,6 +22,6 @@ class TestEmployeePublicRead(BaseCommon):
         readable = [
             fname
             for fname in fnames
-            if employee._fields[fname].is_accessible(employee.env)
+            if employee._has_field_access(employee._fields[fname], "read")
         ]
         self.assertEqual(employee.read(readable)[0]["name"], user.name)

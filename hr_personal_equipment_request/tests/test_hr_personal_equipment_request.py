@@ -118,6 +118,7 @@ class TestHRPersonalEquipmentRequest(BaseCommon):
         allocation = self.personal_equipment_request.line_ids[0]
         product = self.product_personal_equipment_1
         dozen = self.env.ref("uom.product_uom_dozen")
+        dozen.active = True
         self.assertEqual(allocation.product_uom_id, product.uom_id)
         self.assertEqual(allocation.allowed_uom_ids, product.uom_id)
         product.uom_ids = dozen
