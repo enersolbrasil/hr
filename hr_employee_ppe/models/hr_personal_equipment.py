@@ -27,11 +27,18 @@ class HrPersonalEquipment(models.Model):
     certification = fields.Char(
         string="Certification Number",
         # copied from the product, so that the allocation keeps the certification
-        # of the delivered PPE when the one of the product is renewed
+        # of the delivered PPE when the one of the product is renewed. Until the
+        # delivery, product.template.write() keeps the copy up to date.
         compute="_compute_certification",
         store=True,
         readonly=False,
         help="Certification Number",
+    )
+    certification_expiry_date = fields.Date(
+        compute="_compute_certification",
+        store=True,
+        readonly=False,
+        help="Last day of validity of the certificate the PPE was delivered with.",
     )
     issued_by = fields.Many2one(comodel_name="res.users")
     expiry_notice_sent = fields.Boolean(
@@ -54,12 +61,13 @@ class HrPersonalEquipment(models.Model):
     def _compute_certification(self):
         for rec in self:
             rec.certification = rec.product_id.ppe_certification
+            rec.certification_expiry_date = rec.product_id.ppe_certification_expiry_date
 
     def _check_ppe_certification(self):
         """Prevent delivering PPE whose certification has expired."""
         today = fields.Date.context_today(self)
         for rec in self:
-            expiry_date = rec.product_id.ppe_certification_expiry_date
+            expiry_date = rec.certification_expiry_date
             company = rec.employee_id.company_id or self.env.company
             if (
                 rec.is_ppe

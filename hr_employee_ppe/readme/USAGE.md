@@ -1,9 +1,10 @@
 On the PPE products, in the *Employee Personal Equipment* tab of the
 product form, set the certification number of the PPE and the expiry
-date of its certification. The certification number is copied to the
-allocations when they are created, so each allocation keeps the
-certification of the PPE that was actually delivered, even after the
-certification of the product is renewed.
+date of its certification. Both are copied to the allocations and follow
+the product until the PPE is delivered. From then on, each allocation
+keeps the certification of the PPE that was actually delivered, even
+after the certification of the product is renewed. A certification typed
+on an allocation is never overwritten by a renewal.
 
 The employee can sign the delivery of their PPE, either once for the
 whole request, in the *Employee Signature* tab of the request, or on

@@ -57,26 +57,27 @@ Configuration
 Go to *Employees > Configuration > Settings*, section *Personal
 Protective Equipment*:
 
-- *Block PPE with Expired Certification*: when checked (the default),
-  requests and allocations of PPE whose certification has expired cannot
-  be accepted or validated.
-- *Require PPE Signature*: when checked, the PPE allocations can only be
-  validated once the employee has signed their delivery.
-- *PPE Expiry Notice*: number of days before the expiry date of a
-  delivered PPE to schedule a *PPE Renewal* activity (30 by default, 0
-  to schedule none), and the user in charge of these activities. When no
-  user is set, the activity goes to the user who accepted the request,
-  or else to the manager of the employee.
+-  *Block PPE with Expired Certification*: when checked (the default),
+   requests and allocations of PPE whose certification has expired
+   cannot be accepted or validated.
+-  *Require PPE Signature*: when checked, the PPE allocations can only
+   be validated once the employee has signed their delivery.
+-  *PPE Expiry Notice*: number of days before the expiry date of a
+   delivered PPE to schedule a *PPE Renewal* activity (30 by default, 0
+   to schedule none), and the user in charge of these activities. When
+   no user is set, the activity goes to the user who accepted the
+   request, or else to the manager of the employee.
 
 Usage
 =====
 
 On the PPE products, in the *Employee Personal Equipment* tab of the
 product form, set the certification number of the PPE and the expiry
-date of its certification. The certification number is copied to the
-allocations when they are created, so each allocation keeps the
-certification of the PPE that was actually delivered, even after the
-certification of the product is renewed.
+date of its certification. Both are copied to the allocations and follow
+the product until the PPE is delivered. From then on, each allocation
+keeps the certification of the PPE that was actually delivered, even
+after the certification of the product is renewed. A certification typed
+on an allocation is never overwritten by a renewal.
 
 The employee can sign the delivery of their PPE, either once for the
 whole request, in the *Employee Signature* tab of the request, or on
@@ -109,19 +110,19 @@ Authors
 Contributors
 ------------
 
-- Eduardo Aparicio <eduardo.aparicio@escodoo.com.br>
-- Marcel Savegnago <marcel.savegnago@escodoo.com.br>
-- Joao Carassato <joao.carassato@escodoo.com.br>
-- Fernando Colus <fernando.colus@escodoo.com.br>
-- Alba Riera <alba.riera@creublanca.es>
+-  Eduardo Aparicio <eduardo.aparicio@escodoo.com.br>
+-  Marcel Savegnago <marcel.savegnago@escodoo.com.br>
+-  Joao Carassato <joao.carassato@escodoo.com.br>
+-  Fernando Colus <fernando.colus@escodoo.com.br>
+-  Alba Riera <alba.riera@creublanca.es>
 
 Other credits
 -------------
 
 The development of this module has been financially supported by:
 
-- Escodoo - https://www.escodoo.com.br
-- Creu Blanca - https://www.creublanca.es
+-  Escodoo - https://www.escodoo.com.br
+-  Creu Blanca - https://www.creublanca.es
 
 Maintainers
 -----------

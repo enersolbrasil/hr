@@ -17,6 +17,7 @@
                         >
                             <field name="product_id" />
                             <field name="certification" />
+                            <field name="certification_expiry_date" optional="show" />
                             <field name="quantity" />
                             <field name="start_date" />
                             <field name="expiry_date" />

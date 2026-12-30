@@ -133,12 +133,67 @@ class TestHREmployeePPE(TransactionCase):  # pylint: disable=too-many-public-met
         allocation = self._create_request(product).line_ids
         self.assertEqual(allocation.certification, "12345")
         # the allocation keeps the certification of the delivered PPE
+        allocation.validate_allocation()
         product.ppe_certification = "67890"
         self.assertEqual(allocation.certification, "12345")
         # but it can still be changed on the allocation
         allocation.certification = "54321"
         self.assertEqual(allocation.certification, "54321")
         self.assertEqual(product.ppe_certification, "67890")
+
+    def test_certification_renewed_before_delivery(self):
+        product = self.product_employee_ppe_expirable
+        today = fields.Date.context_today(product)
+        old = {
+            "ppe_certification": "12345",
+            "ppe_certification_expiry_date": today - timedelta(days=1),
+        }
+        new = {
+            "ppe_certification": "67890",
+            "ppe_certification_expiry_date": today + timedelta(days=365),
+        }
+        product.write(old)
+        request = self._create_request(product)
+        allocation = request.line_ids
+        self.assertEqual(
+            allocation.certification_expiry_date, old["ppe_certification_expiry_date"]
+        )
+        # the certification is renewed between the request and the delivery
+        product.write(new)
+        self.assertEqual(allocation.certification, "67890")
+        request.accept_request()
+        allocation.validate_allocation()
+        self.assertEqual(allocation.certification, "67890")
+        self.assertEqual(
+            allocation.certification_expiry_date, new["ppe_certification_expiry_date"]
+        )
+        # later renewals do not rewrite the delivery
+        product.write(
+            {
+                "ppe_certification": "99999",
+                "ppe_certification_expiry_date": today + timedelta(days=730),
+            }
+        )
+        self.assertEqual(allocation.certification, "67890")
+        self.assertEqual(
+            allocation.certification_expiry_date, new["ppe_certification_expiry_date"]
+        )
+
+    def test_certification_renewed_after_acceptance(self):
+        product = self.product_employee_ppe_expirable
+        product.ppe_certification = "12345"
+        request = self._create_request(product)
+        request.accept_request()
+        product.product_variant_id.ppe_certification = "67890"
+        self.assertEqual(request.line_ids.certification, "67890")
+
+    def test_typed_certification_kept_on_renewal(self):
+        product = self.product_employee_ppe_expirable
+        product.ppe_certification = "12345"
+        allocation = self._create_request(product).line_ids
+        allocation.certification = "54321"
+        product.ppe_certification = "67890"
+        self.assertEqual(allocation.certification, "54321")
 
     def test_expired_certification_blocks_delivery(self):
         today = fields.Date.context_today(self.hr_employee_ppe_expirable)

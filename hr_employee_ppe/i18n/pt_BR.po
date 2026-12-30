@@ -56,8 +56,10 @@ msgid "Block PPE with Expired Certification"
 msgstr "Bloquear EPI com CA vencido"
 
 #. module: hr_employee_ppe
+#: model:ir.model.fields,field_description:hr_employee_ppe.field_hr_personal_equipment__certification_expiry_date
 #: model:ir.model.fields,field_description:hr_employee_ppe.field_product_product__ppe_certification_expiry_date
 #: model:ir.model.fields,field_description:hr_employee_ppe.field_product_template__ppe_certification_expiry_date
+#: model_terms:ir.ui.view,arch_db:hr_employee_ppe.hr_employee_ppe_report_template
 msgid "Certification Expiry Date"
 msgstr "Validade do CA"
 
@@ -225,6 +227,11 @@ msgstr "É EPI"
 #: model:ir.model.fields,field_description:hr_employee_ppe.field_hr_personal_equipment__issued_by
 msgid "Issued By"
 msgstr "Entregue por"
+
+#. module: hr_employee_ppe
+#: model:ir.model.fields,help:hr_employee_ppe.field_hr_personal_equipment__certification_expiry_date
+msgid "Last day of validity of the certificate the PPE was delivered with."
+msgstr "Último dia de validade do CA com que o EPI foi entregue."
 
 #. module: hr_employee_ppe
 #: model:ir.model.fields,help:hr_employee_ppe.field_product_product__ppe_certification_expiry_date

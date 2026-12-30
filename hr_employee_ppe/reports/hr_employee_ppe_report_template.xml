@@ -26,6 +26,9 @@
                                         name="th_certification"
                                     >Certification Number</th>
                                     <th
+                                        name="th_certification_expiry_date"
+                                    >Certification Expiry Date</th>
+                                    <th
                                         name="th_quantity"
                                         class="text-end"
                                     >Quantity</th>
@@ -44,6 +47,11 @@
                                     </td>
                                     <td name="td_certification">
                                         <t t-out="line.certification" />
+                                    </td>
+                                    <td name="td_certification_expiry_date">
+                                        <span
+                                            t-field="line.certification_expiry_date"
+                                        />
                                     </td>
                                     <td name="td_quantity" class="text-end">
                                         <t t-out="line.quantity" />

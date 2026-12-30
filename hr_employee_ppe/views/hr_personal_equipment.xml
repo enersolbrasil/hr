@@ -61,6 +61,11 @@
                         invisible="not is_ppe"
                         readonly="state not in ['draft','accepted']"
                     />
+                    <field
+                        name="certification_expiry_date"
+                        invisible="not is_ppe"
+                        readonly="state not in ['draft','accepted']"
+                    />
                 </group>
                 <group
                     name="employee_signature"
@@ -127,6 +132,10 @@
                 <attribute name="groups">base.group_user</attribute>
             </field>
             <field name="certification" position="attributes">
+                <attribute name="readonly">True</attribute>
+                <attribute name="groups">base.group_user</attribute>
+            </field>
+            <field name="certification_expiry_date" position="attributes">
                 <attribute name="readonly">True</attribute>
                 <attribute name="groups">base.group_user</attribute>
             </field>
