@@ -7,3 +7,4 @@ from . import stock_location
 from . import res_company
 from . import res_config_settings
 from . import stock_reference
+from . import stock_scrap

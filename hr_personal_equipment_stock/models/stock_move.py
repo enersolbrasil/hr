@@ -17,11 +17,14 @@ class StockMove(models.Model):
         return distinct_fields
 
     def _is_personal_equipment_return(self):
-        """Whether the move takes back delivered equipment.
+        """Whether the move takes delivered equipment from the employee, because
+        it was returned or scrapped.
 
         The return of a return delivers the equipment again.
         """
         self.ensure_one()
+        if self.scrap_id:
+            return True
         is_return = False
         origin = self.origin_returned_move_id
         while origin:
@@ -29,11 +32,20 @@ class StockMove(models.Model):
             origin = origin.origin_returned_move_id
         return is_return
 
+    def _action_done(self, cancel_backorder=False):
+        moves = super()._action_done(cancel_backorder=cancel_backorder)
+        # the scrap moves are not always part of the result
+        (self | moves).sudo().personal_equipment_id._expire_returned_allocations()
+        return moves
+
     def _action_cancel(self):
         res = super()._action_cancel()
-        for rec in self.sudo():
-            if not rec.personal_equipment_id.qty_delivered:
-                rec.personal_equipment_id.update({"state": "cancelled"})
+        for allocation in self.sudo().personal_equipment_id:
+            if allocation.qty_delivered:
+                allocation.state = "valid"
+            elif allocation._get_delivery_moves():
+                # everything was returned and the exchange is cancelled
+                allocation._expire_returned_allocations()
             else:
-                rec.personal_equipment_id.update({"state": "valid"})
+                allocation.state = "cancelled"
         return res

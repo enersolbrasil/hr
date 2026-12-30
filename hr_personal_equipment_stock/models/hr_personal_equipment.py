@@ -43,7 +43,7 @@ class HrPersonalEquipment(models.Model):
             record.skip_procurement = record._skip_procurement()
 
     def _get_delivery_moves(self):
-        """Done moves of the allocation, both deliveries and returns."""
+        """Done moves of the allocation: deliveries, returns and scraps."""
         self.ensure_one()
         return self.move_ids.filtered(
             lambda move: move.state == "done" and move.product_id == self.product_id
@@ -54,6 +54,7 @@ class HrPersonalEquipment(models.Model):
         "move_ids.quantity",
         "move_ids.product_uom",
         "move_ids.origin_returned_move_id",
+        "move_ids.scrap_id",
     )
     def _compute_qty_delivered(self):
         for line in self:
@@ -68,6 +69,7 @@ class HrPersonalEquipment(models.Model):
     @api.depends(
         "move_ids.state",
         "move_ids.origin_returned_move_id",
+        "move_ids.scrap_id",
         "move_ids.move_line_ids.lot_id",
         "move_ids.move_line_ids.quantity_product_uom",
     )
@@ -84,6 +86,23 @@ class HrPersonalEquipment(models.Model):
             line.lot_ids = self.env["stock.lot"].union(
                 *(lot for lot, qty in qty_by_lot.items() if uom.compare(qty, 0) > 0)
             )
+
+    def _expire_returned_allocations(self):
+        """Expire the allocations whose equipment was all returned or scrapped,
+        unless another delivery, such as an exchange, is still pending."""
+        for allocation in self.filtered(lambda a: a.state == "valid"):
+            pending = allocation.move_ids.filtered(
+                lambda move: (
+                    move.state not in ("done", "cancel")
+                    and not move._is_personal_equipment_return()
+                )
+            )
+            if (
+                not pending
+                and allocation._get_delivery_moves()
+                and allocation.product_uom_id.compare(allocation.qty_delivered, 0) <= 0
+            ):
+                allocation.state = "expired"
 
     def _skip_procurement(self):
         return self.product_id.type == "service"

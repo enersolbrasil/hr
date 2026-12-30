@@ -41,7 +41,9 @@ is added to the equipment request, it will skip the procurement method.
 Instead, it has to be validated from the corresponding allocation. In
 case a backorder is generated and cancelled afterwards, if qty_delivered
 is not null, the allocation is marked as valid. If not, it is marked as
-cancelled.
+cancelled. The returned equipment, and the one scrapped from its
+delivery transfer, is subtracted from the delivered quantity. Once the
+employee has none left, the allocation is marked as expired.
 
 **Table of contents**
 
@@ -97,7 +99,7 @@ Authors
 Contributors
 ------------
 
-- Alba Riera <alba.riera@creublanca.es>
+-  Alba Riera <alba.riera@creublanca.es>
 
 Other credits
 -------------

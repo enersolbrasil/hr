@@ -355,6 +355,99 @@ class TestHRPersonalEquipment(TransactionCase):
         self.assertNotEqual(picking.state, "done")
         self.assertEqual(self.personal_equipment_request.line_ids[0].state, "accepted")
 
+    def test_direct_transfer_exchange(self):
+        self._set_direct_transfers(auto_validate=True)
+        # the direct transfers need no route on the product
+        self.product_personal_equipment_1.route_ids = [Command.clear()]
+        self.personal_equipment_request.accept_request()
+        allocation = self.personal_equipment_request.line_ids[0]
+        picking = self.personal_equipment_request.picking_ids
+        self._return(picking, 2, exchange=True)
+        self.assertEqual(allocation.qty_delivered, 1)
+        exchange = allocation.move_ids.filtered(lambda m: m.state != "done")
+        self.assertEqual(exchange.product_uom_qty, 2)
+        self.assertEqual(exchange.location_id, self.ressuply_loc)
+        self.assertEqual(exchange.location_dest_id, self.location_employee)
+        exchange.quantity = 2
+        exchange.picked = True
+        exchange.picking_id._action_done()
+        self.assertEqual(allocation.qty_delivered, 3)
+        self.assertEqual(allocation.state, "valid")
+
+    def test_full_return_expires_allocation(self):
+        self.personal_equipment_request.accept_request()
+        allocation = self.personal_equipment_request.line_ids[0]
+        picking = self._deliver(allocation)
+        self._return(picking, 1)
+        self.assertEqual(allocation.state, "valid")
+        self._return(picking, 2)
+        self.assertEqual(allocation.qty_delivered, 0)
+        self.assertEqual(allocation.state, "expired")
+
+    def test_return_of_full_return(self):
+        self.personal_equipment_request.accept_request()
+        allocation = self.personal_equipment_request.line_ids[0]
+        return_picking = self._return(self._deliver(allocation), 3)
+        self.assertEqual(allocation.state, "expired")
+        self._return(return_picking, 3)
+        self.assertEqual(allocation.qty_delivered, 3)
+        self.assertEqual(allocation.state, "valid")
+
+    def test_full_exchange_keeps_allocation(self):
+        self._set_direct_transfers()
+        self.personal_equipment_request.accept_request()
+        allocation = self.personal_equipment_request.line_ids[0]
+        self._return(self._deliver(allocation), 3, exchange=True)
+        self.assertEqual(allocation.qty_delivered, 0)
+        self.assertEqual(allocation.state, "valid")
+        allocation.move_ids.filtered(lambda m: m.state != "done")._action_cancel()
+        self.assertEqual(allocation.state, "expired")
+
+    def _scrap(self, picking, product, quantity, location, lot=None):
+        scrap = self.env["stock.scrap"].create(
+            {
+                "product_id": product.id,
+                "scrap_qty": quantity,
+                "location_id": location.id,
+                "picking_id": picking.id,
+                "lot_id": lot and lot.id,
+            }
+        )
+        scrap.do_scrap()
+        return scrap
+
+    def test_scrap(self):
+        # deliver in the location of the request
+        self.route.rule_ids.location_dest_from_rule = True
+        self.personal_equipment_request.accept_request()
+        allocation = self.personal_equipment_request.line_ids[0]
+        picking = self._deliver(allocation)
+        product = allocation.product_id
+        # scrapped from the warehouse, not from the employee
+        self._scrap(picking, product, 1, self.ressuply_loc)
+        self.assertEqual(allocation.qty_delivered, 3)
+        self._scrap(picking, product, 1, self.location_employee)
+        self.assertEqual(allocation.qty_delivered, 2)
+        self.assertEqual(allocation.state, "valid")
+        self._scrap(picking, product, 2, self.location_employee)
+        self.assertEqual(allocation.qty_delivered, 0)
+        self.assertEqual(allocation.state, "expired")
+
+    def test_scrap_lot(self):
+        # deliver in the location of the request
+        self.route.rule_ids.location_dest_from_rule = True
+        product = self.product_personal_equipment_1.product_variant_id
+        product.write({"is_storable": True, "tracking": "serial"})
+        lots = self.env["stock.lot"].create(
+            [{"name": f"PPE-{number}", "product_id": product.id} for number in range(3)]
+        )
+        self.personal_equipment_request.accept_request()
+        allocation = self.personal_equipment_request.line_ids[0]
+        picking = self._deliver(allocation, lots)
+        self._scrap(picking, product, 1, self.location_employee, lots[0])
+        self.assertEqual(allocation.lot_ids, lots[1:])
+        self.assertEqual(allocation.qty_delivered, 2)
+
     def test_action_view_pickings(self):
         action = self.personal_equipment_request.action_view_pickings()
         self.assertEqual(action["name"], "Transfers")
