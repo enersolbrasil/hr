@@ -53,9 +53,7 @@ class HrEmployee(models.Model):
         """Hook to restrict the contracts that count for the service."""
         return []
 
-    @api.depends(
-        "version_ids", "version_ids.active", "version_ids.contract_date_start"
-    )
+    @api.depends("version_ids", "version_ids.active", "version_ids.contract_date_start")
     def _compute_first_contract_id(self):
         # The contracts are read through the prefetched one2many instead of one
         # search per employee
