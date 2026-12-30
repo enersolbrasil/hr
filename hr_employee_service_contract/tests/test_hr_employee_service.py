@@ -90,3 +90,21 @@ class TestHrEmployeeService(TransactionCase):
         officer = new_test_user(self.env, "service.officer", groups="hr.group_hr_user")
         employee.invalidate_recordset()
         self.assertEqual(employee.with_user(officer).service_start_date, start)
+
+    def test_archived_contract(self):
+        employee = self._create_employee(
+            self.today - relativedelta(years=5), self.today - relativedelta(years=1)
+        )
+        old_version = employee.version_id
+        second_start = self.today - relativedelta(months=6)
+        version = employee.create_version(
+            {
+                "date_version": second_start,
+                "contract_date_start": second_start,
+                "contract_date_end": False,
+            }
+        )
+        self.assertEqual(employee.first_contract_id, old_version)
+        old_version.active = False
+        self.assertEqual(employee.first_contract_id, version)
+        self.assertEqual(employee.service_start_date, second_start)
